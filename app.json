@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Lumière",
+    "slug": "lumiere",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "lumiere",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#2F4A7A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lumiere.meditationbiblique",
+      "usesAppleSignIn": true
+    },
+    "android": {
+      "package": "com.lumiere.meditationbiblique",
+      "adaptiveIcon": {
+        "backgroundColor": "#2F4A7A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-apple-authentication",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#2F4A7A",
+          "defaultChannel": "rappels"
+        }
+      ]
+    ],
+    "extra": {
+      "auth": {
+        "google": {
+          "webClientId": "",
+          "iosClientId": "",
+          "androidClientId": ""
+        }
+      }
+    }
+  }
+}
