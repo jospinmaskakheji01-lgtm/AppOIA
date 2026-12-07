@@ -9,7 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "bible:build": "node scripts/construire-bible.mjs"
+    "bible:build": "node scripts/construire-bible.mjs",
+    "test": "tsx tests/fusion.test.ts"
   },
   "dependencies": {
     "@expo-google-fonts/lora": "^0.4.2",
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }
 }

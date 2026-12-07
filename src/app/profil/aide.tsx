@@ -14,7 +14,7 @@ const QUESTIONS: [string, string][] = [
   ['Comment comparer un verset ?', 'Touche un verset puis « Comparer » : le verset s’affiche dans toutes les versions disponibles.'],
   ['Comment rechercher un mot ?', 'Touche la loupe. Tu peux taper un mot (les accents ne comptent pas) ou une référence comme « Jean 3:16 ».'],
   ['Quelle est la différence entre méditation guidée et personnelle ?', 'La méditation guidée remplit tous les champs à partir d’un verset ; tu peux ensuite les modifier. La méditation personnelle te laisse des champs vides à remplir toi-même.'],
-  ['Mes données sont-elles sauvegardées ?', 'Oui, sur ton téléphone. Elles restent disponibles hors connexion. La synchronisation entre appareils arrivera avec les comptes en ligne.'],
+  ['Mes données sont-elles sauvegardées ?', 'Oui, sur ton téléphone, même hors connexion. Si tu te connectes avec Google, tout est aussi sauvegardé dans ton Google Drive (notes, surlignages, favoris, méditations, historique, progression, paramètres). Sur un autre téléphone, connecte-toi avec le même compte : tout revient automatiquement.'],
 ];
 
 export default function Aide() {

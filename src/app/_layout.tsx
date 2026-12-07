@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { SynchroDrive } from '../components/synchro';
 import { AppProvider, useApp } from '../store/AppProvider';
 
 function Navigation() {
@@ -48,6 +49,7 @@ function Navigation() {
         <Stack.Screen name="profil/activite" options={{ title: 'Mon activité' }} />
         <Stack.Screen name="profil/enregistrements" options={{ title: 'Mes enregistrements' }} />
         <Stack.Screen name="profil/parametres" options={{ title: 'Paramètres' }} />
+        <Stack.Screen name="profil/sauvegarde" options={{ title: 'Sauvegarde Google Drive' }} />
         <Stack.Screen name="profil/aide" options={{ title: 'Aide' }} />
         <Stack.Screen name="profil/a-propos" options={{ title: 'À propos' }} />
       </Stack>
@@ -68,7 +70,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AppProvider>
-        <Navigation />
+        <SynchroDrive>
+          <Navigation />
+        </SynchroDrive>
       </AppProvider>
     </SafeAreaProvider>
   );

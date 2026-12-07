@@ -36,6 +36,7 @@ export interface Meditation {
   ref?: Ref;
   champs: ChampsMeditation;
   date: number;
+  maj?: number;
 }
 
 export type TypeEvenement = 'lecture' | 'meditation' | 'note' | 'surlignage' | 'favori' | 'ecoute';
@@ -72,6 +73,19 @@ export interface Donnees {
   jours: Record<string, JourActivite>;
   utilisateur: Utilisateur | null;
   premiereOuverture: number;
+  /** Suppressions datées (« note:id », « med:id », « surl:cle », « fav:cle »), pour que la synchronisation ne fasse pas revenir un élément effacé. */
+  supprimes: Record<string, number>;
+  /** Date de la dernière modification des réglages et de la position de lecture. */
+  majReglages: number;
+  majPosition: number;
+  /** État de la sauvegarde Google Drive (propre à l'appareil, jamais synchronisé). */
+  sauvegarde: EtatSauvegarde;
+}
+
+export interface EtatSauvegarde {
+  active: boolean;
+  derniere?: number;
+  erreur?: string;
 }
 
 const INITIAL: Donnees = {
@@ -96,6 +110,10 @@ const INITIAL: Donnees = {
   jours: {},
   utilisateur: null,
   premiereOuverture: Date.now(),
+  supprimes: {},
+  majReglages: 0,
+  majPosition: 0,
+  sauvegarde: { active: false },
 };
 
 const CLE_STOCKAGE = 'appoia:donnees:v1';
@@ -125,6 +143,9 @@ interface Ctx {
   connecter: (u: Utilisateur) => void;
   deconnecter: () => void;
   effacerTout: () => void;
+  /** Remplace les données par le résultat d'une fusion avec la sauvegarde distante. */
+  appliquerFusion: (f: (local: Donnees) => Donnees) => void;
+  majSauvegarde: (e: Partial<EtatSauvegarde>) => void;
 }
 
 const AppContext = createContext<Ctx | null>(null);
@@ -140,7 +161,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       .then((brut) => {
         if (brut) {
           const lu = JSON.parse(brut) as Partial<Donnees>;
-          setD({ ...INITIAL, ...lu, reglages: { ...INITIAL.reglages, ...lu.reglages } });
+          setD({ ...INITIAL, ...lu, reglages: { ...INITIAL.reglages, ...lu.reglages }, sauvegarde: { ...INITIAL.sauvegarde, ...lu.sauvegarde } });
         }
       })
       .catch(() => {})
@@ -173,8 +194,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pret,
       palette: PALETTES[nomTheme],
       t: (cle) => traduire(d.reglages.langue, cle),
-      majReglages: (r) => maj((x) => ({ ...x, reglages: { ...x.reglages, ...r } })),
-      setPosition: (livre, chapitre) => maj((x) => ({ ...x, position: { livre, chapitre } })),
+      majReglages: (r) => maj((x) => ({ ...x, reglages: { ...x.reglages, ...r }, majReglages: Date.now() })),
+      setPosition: (livre, chapitre) => maj((x) => ({ ...x, position: { livre, chapitre }, majPosition: Date.now() })),
       marquerChapitreLu: (livre, chapitre) =>
         maj((x) => {
           const k = `${livre}.${chapitre}`;
@@ -193,25 +214,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       surligner: (refs, couleur) =>
         maj((x) => {
           const s = { ...x.surlignages };
+          const sup = { ...x.supprimes };
           refs.forEach((r) => {
             if (couleur) s[cleRef(r)] = { couleur, date: Date.now() };
-            else delete s[cleRef(r)];
+            else if (s[cleRef(r)]) {
+              delete s[cleRef(r)];
+              sup[`surl:${cleRef(r)}`] = Date.now();
+            }
           });
           return {
             ...x,
             surlignages: s,
+            supprimes: sup,
             activite: couleur ? ajouterEvenement(x, { type: 'surlignage', ref: refs[0], detail: couleur }) : x.activite,
           };
         }),
       basculerFavori: (refs) =>
         maj((x) => {
           const f = { ...x.favoris };
+          const sup = { ...x.supprimes };
           const tous = refs.every((r) => f[cleRef(r)]);
           refs.forEach((r) => {
-            if (tous) delete f[cleRef(r)];
-            else f[cleRef(r)] = Date.now();
+            if (tous) {
+              delete f[cleRef(r)];
+              sup[`fav:${cleRef(r)}`] = Date.now();
+            } else f[cleRef(r)] = Date.now();
           });
-          return { ...x, favoris: f, activite: tous ? x.activite : ajouterEvenement(x, { type: 'favori', ref: refs[0] }) };
+          return { ...x, favoris: f, supprimes: sup, activite: tous ? x.activite : ajouterEvenement(x, { type: 'favori', ref: refs[0] }) };
         }),
       enregistrerNote: (ref, texte, id) =>
         maj((x) => {
@@ -221,27 +250,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           const n: Note = { id: uid(), ref, texte, date: Date.now(), maj: Date.now() };
           return { ...x, notes: [n, ...x.notes], activite: ajouterEvenement(x, { type: 'note', ref }) };
         }),
-      supprimerNote: (id) => maj((x) => ({ ...x, notes: x.notes.filter((n) => n.id !== id) })),
+      supprimerNote: (id) => maj((x) => ({ ...x, notes: x.notes.filter((n) => n.id !== id), supprimes: { ...x.supprimes, [`note:${id}`]: Date.now() } })),
       enregistrerMeditation: (m) => {
         const id = m.id ?? uid();
         maj((x) => {
           if (m.id && x.meditations.some((y) => y.id === m.id)) {
-            return { ...x, meditations: x.meditations.map((y) => (y.id === m.id ? { ...y, ...m, id } : y)) };
+            return { ...x, meditations: x.meditations.map((y) => (y.id === m.id ? { ...y, ...m, id, maj: Date.now() } : y)) };
           }
           return {
             ...x,
-            meditations: [{ ...m, id, date: Date.now() }, ...x.meditations],
+            meditations: [{ ...m, id, date: Date.now(), maj: Date.now() }, ...x.meditations],
             jours: majJour(x, (j) => ({ ...j, meditations: j.meditations + 1 })),
             activite: ajouterEvenement(x, { type: 'meditation', ref: m.ref, detail: m.champs.titre }),
           };
         });
         return id;
       },
-      supprimerMeditation: (id) => maj((x) => ({ ...x, meditations: x.meditations.filter((m) => m.id !== id) })),
+      supprimerMeditation: (id) => maj((x) => ({ ...x, meditations: x.meditations.filter((m) => m.id !== id), supprimes: { ...x.supprimes, [`med:${id}`]: Date.now() } })),
       journaliser: (e) => maj((x) => ({ ...x, activite: ajouterEvenement(x, e) })),
       connecter: (u) => maj((x) => ({ ...x, utilisateur: u })),
-      deconnecter: () => maj((x) => ({ ...x, utilisateur: null })),
+      deconnecter: () => maj((x) => ({ ...x, utilisateur: null, sauvegarde: { active: false } })),
       effacerTout: () => maj(() => ({ ...INITIAL, premiereOuverture: Date.now() })),
+      appliquerFusion: (f) => maj(f),
+      majSauvegarde: (e) => maj((x) => ({ ...x, sauvegarde: { ...x.sauvegarde, ...e } })),
     };
   }, [d, pret, schema, maj]);
 

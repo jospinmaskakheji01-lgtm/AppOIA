@@ -1,53 +1,26 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import * as Google from 'expo-auth-session/providers/google';
-import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect, useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 
-import { Bouton, Carte, Ecran, Texte } from '../../components/ui';
+import { Bouton, Carte, Ecran, Icone, Texte } from '../../components/ui';
+import { googleConfigure, useConnexionGoogle } from '../../lib/google';
 import { useApp } from '../../store/AppProvider';
 
 WebBrowser.maybeCompleteAuthSession();
 
-interface ConfigGoogle {
-  webClientId?: string;
-  iosClientId?: string;
-  androidClientId?: string;
-}
-
-const configGoogle = (Constants.expoConfig?.extra?.auth?.google ?? {}) as ConfigGoogle;
-const idPlateforme = Platform.select({ ios: configGoogle.iosClientId, android: configGoogle.androidClientId, default: configGoogle.webClientId });
-const googleConfigure = !!idPlateforme;
-
 /** Le bouton Google n'est monté que si les identifiants OAuth sont renseignés dans app.json. */
 function BoutonGoogle({ onErreur }: { onErreur: (m: string) => void }) {
-  const { connecter } = useApp();
-  const [requete, reponse, lancer] = Google.useAuthRequest({
-    webClientId: configGoogle.webClientId,
-    iosClientId: configGoogle.iosClientId,
-    androidClientId: configGoogle.androidClientId,
-    scopes: ['openid', 'profile', 'email'],
-  });
-
-  useEffect(() => {
-    if (reponse?.type !== 'success') {
-      if (reponse?.type === 'error') onErreur('La connexion Google a échoué. Réessaie.');
-      return;
-    }
-    const jeton = reponse.authentication?.accessToken;
-    if (!jeton) return;
-    fetch('https://www.googleapis.com/userinfo/v2/me', { headers: { Authorization: `Bearer ${jeton}` } })
-      .then((r) => r.json())
-      .then((info: { name?: string; email?: string; picture?: string }) => {
-        connecter({ nom: info.name ?? info.email ?? 'Utilisateur Google', email: info.email, photo: info.picture, fournisseur: 'google' });
-        router.back();
-      })
-      .catch(() => onErreur('Impossible de récupérer ton profil Google.'));
-  }, [reponse, connecter, onErreur]);
-
-  return <Bouton titre="Continuer avec Google" icone="logo-google" desactive={!requete} onPress={() => lancer()} />;
+  const { connecter, majSauvegarde } = useApp();
+  const { pret, lancer } = useConnexionGoogle((p) => {
+    connecter({ ...p, fournisseur: 'google' });
+    // La sauvegarde Drive démarre aussitôt : si une sauvegarde existe déjà
+    // (autre appareil), elle est fusionnée avec les données de cet appareil.
+    majSauvegarde({ active: true, erreur: undefined });
+    router.back();
+  }, onErreur);
+  return <Bouton titre="Continuer avec Google" icone="logo-google" desactive={!pret} onPress={lancer} />;
 }
 
 export default function Connexion() {
@@ -77,8 +50,18 @@ export default function Connexion() {
     <Ecran avecHaut={false}>
       <Texte v="titre">Bienvenue</Texte>
       <Texte v="doux">
-        Connecte-toi pour retrouver ton nom sur ton profil. Tes notes, surlignages et méditations restent enregistrés sur ton téléphone, même sans compte.
+        Connecte-toi pour sauvegarder ton parcours et le retrouver sur tous tes appareils. Sans compte, tout reste enregistré sur ce téléphone.
       </Texte>
+
+      <Carte style={{ backgroundColor: palette.surface2 }}>
+        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <Icone nom="cloud-done-outline" couleur={palette.primaire} />
+          <Texte style={{ flex: 1, fontWeight: '600' }}>Avec Google, tout est sauvegardé dans ton Google Drive</Texte>
+        </View>
+        <Texte v="doux">
+          Notes, surlignages, favoris, méditations, historique, progression et paramètres sont copiés dans un dossier privé de ton Drive, invisible et réservé à l’application. Sur un autre téléphone, connecte-toi avec le même compte : tout revient automatiquement.
+        </Texte>
+      </Carte>
 
       <View style={{ gap: 10 }}>
         {googleConfigure ? (

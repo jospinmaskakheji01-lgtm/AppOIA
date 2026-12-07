@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
 
@@ -104,6 +105,7 @@ export default function Parametres() {
 
       <Groupe titre="Données">
         <Ligne icone="phone-portrait-outline" titre="Stockage" sousTitre="Tes données sont enregistrées sur cet appareil, sans connexion internet." />
+        <Ligne icone="cloud-upload-outline" titre="Sauvegarde Google Drive" sousTitre={d.sauvegarde.active ? 'Activée' : 'Désactivée'} onPress={() => router.push('/profil/sauvegarde')} />
       </Groupe>
       <Bouton titre="Effacer toutes mes données" variante="contour" icone="trash-outline" onPress={confirmerEffacement} />
 

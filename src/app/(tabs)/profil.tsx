@@ -5,16 +5,19 @@ import * as Updates from 'expo-updates';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Stat } from '../../components/activite';
+import { quand, Stat } from '../../components/activite';
 import { Bouton, Carte, Ecran, Groupe, Ligne, Texte } from '../../components/ui';
 import { LANGUES } from '../../i18n';
+import { useSynchro } from '../../components/synchro';
 import { LIEN_APP, partager } from '../../lib/actions';
+import { oublierJetons } from '../../lib/google';
 import { statistiques, useApp } from '../../store/AppProvider';
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 export default function Profil() {
   const { d, palette, t, deconnecter } = useApp();
+  const { synchroniser } = useSynchro();
   const u = d.utilisateur;
   const stats = statistiques(d);
   const [maj, setMaj] = useState<string | null>(null);
@@ -74,6 +77,20 @@ export default function Profil() {
       <Groupe titre="Mon espace">
         <Ligne icone="pulse-outline" titre={t('profil.activite')} sousTitre={`${stats.minutes} min de lecture · ${pluriel(stats.meditations, 'méditation')}`} onPress={() => router.push('/profil/activite')} />
         <Ligne
+          icone="cloud-upload-outline"
+          titre="Sauvegarde Google Drive"
+          sousTitre={
+            d.sauvegarde.active
+              ? d.sauvegarde.erreur === 'reconnexion'
+                ? 'Reconnexion à Google nécessaire'
+                : d.sauvegarde.derniere
+                  ? `Dernière sauvegarde ${quand(d.sauvegarde.derniere)}`
+                  : 'Activée'
+              : 'Désactivée'
+          }
+          onPress={() => router.push('/profil/sauvegarde')}
+        />
+        <Ligne
           icone="bookmark-outline"
           titre={t('profil.enregistrements')}
           sousTitre={`${pluriel(stats.notes, 'note')} · ${pluriel(stats.surlignages, 'surlignage')} · ${pluriel(stats.favoris, 'favori')}`}
@@ -100,7 +117,17 @@ export default function Profil() {
 
       {u && (
         <Groupe>
-          <Ligne icone="log-out-outline" titre={t('profil.deconnexion')} danger onPress={deconnecter} />
+          <Ligne
+            icone="log-out-outline"
+            titre={t('profil.deconnexion')}
+            danger
+            onPress={async () => {
+              // Dernière sauvegarde avant de partir, puis on oublie les jetons Google.
+              if (d.sauvegarde.active) await synchroniser();
+              await oublierJetons();
+              deconnecter();
+            }}
+          />
         </Groupe>
       )}
     </Ecran>
