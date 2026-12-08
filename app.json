@@ -5,7 +5,10 @@
     "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "lumiere",
+    "scheme": [
+      "lumiere",
+      "com.lumiere.meditationbiblique"
+    ],
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash-icon.png",
