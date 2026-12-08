@@ -64,7 +64,7 @@ export default function Recherche() {
 
   const ouvrir = (r: Resultat['ref']) => {
     if (pourMediter) {
-      router.push({ pathname: '/meditation/editer', params: { mode: params.mode === 'perso' ? 'perso' : 'generee', livre: r.livre, chapitre: r.chapitre, verset: r.verset, fin: r.fin ?? '' } });
+      router.push({ pathname: '/meditation/editer', params: { mode: 'perso', livre: r.livre, chapitre: r.chapitre, verset: r.verset, fin: r.fin ?? '' } });
       return;
     }
     setPosition(r.livre, r.chapitre);

@@ -26,7 +26,7 @@ export default function APropos() {
       </Carte>
       <Carte>
         <Texte v="section">Méditations</Texte>
-        <Texte>Les méditations suivent la méthode O.I.A simplifiée de l’École d’Apollos (Observation, Interprétation, Application, puis Priez et Obéissez). Les réponses préparées, prières et versets du jour ont été rédigés pour cette application.</Texte>
+        <Texte>Les méditations suivent la méthode O.I.A simplifiée de l’École d’Apollos (Observation, Interprétation, Application, puis Priez et Obéissez). La sélection des versets du jour a été faite pour cette application.</Texte>
       </Carte>
       <Carte>
         <Texte v="section">Polices</Texte>

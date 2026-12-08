@@ -14,7 +14,7 @@ const QUESTIONS: [string, string][] = [
   ['Comment comparer un verset ?', 'Touche un verset puis « Comparer » : le verset s’affiche dans toutes les versions disponibles.'],
   ['Comment rechercher un mot ?', 'Touche la loupe. Tu peux taper un mot (les accents ne comptent pas) ou une référence comme « Jean 3:16 ».'],
   ['Qu’est-ce que la méthode OIA ?', 'C’est la méthode O.I.A simplifiée de l’École d’Apollos. Médite d’abord le passage, puis réponds aux questions A (Observation : de qui parle le texte, un exemple, un ordre, une promesse, un avertissement ; Interprétation : ce qu’il révèle de Dieu, la vérité à retenir, d’autres passages) et aux questions B (Application : le plus beau verset, et ce dont Dieu t’invite à te repentir, à croire, à le louer, à lui demander). Termine en priant (prière, proclamations, verset à mémoriser) et en obéissant.'],
-  ['Quelle est la différence entre méditation guidée et personnelle ?', 'La méditation guidée remplit tous les champs à partir d’un verset ; tu peux ensuite les modifier. La méditation personnelle te laisse des champs vides à remplir toi-même.'],
+  ['Comment faire une méditation ?', 'Dans l’onglet Méditer, choisis la méditation du jour, cherche un verset, ou ouvre une méditation personnelle. Tu peux aussi toucher un verset dans la Bible puis « Méditer ». Les questions de la méthode O.I.A sont vides : tu y réponds toi-même.'],
   ['Mes données sont-elles sauvegardées ?', 'Oui, sur ton téléphone, même hors connexion. Si tu te connectes avec Google, tout est aussi sauvegardé dans ton Google Drive (notes, surlignages, favoris, méditations, historique, progression, paramètres). Sur un autre téléphone, connecte-toi avec le même compte : tout revient automatiquement.'],
 ];
 

@@ -264,7 +264,7 @@ export default function Bible() {
               onPress={() =>
                 router.push({
                   pathname: '/meditation/editer',
-                  params: { mode: 'generee', livre, chapitre, verset: refsSel[0].verset, fin: refsSel.length > 1 ? refsSel[refsSel.length - 1].verset : '' },
+                  params: { mode: 'perso', livre, chapitre, verset: refsSel[0].verset, fin: refsSel.length > 1 ? refsSel[refsSel.length - 1].verset : '' },
                 })
               }
             />

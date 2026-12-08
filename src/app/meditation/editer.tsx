@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
 import { Bouton, BoutonIcone, Carte, Ecran, Texte, TexteBiblique } from '../../components/ui';
-import { ChampsMeditation, ETAPES, genererMeditation, meditationVide, migrerChamps } from '../../data/meditations';
+import { ChampsMeditation, ETAPES, meditationVide, migrerChamps } from '../../data/meditations';
 import { versionParId } from '../../data/versions';
 import { partager } from '../../lib/actions';
 import { arreterLecture, lireTexte } from '../../lib/audio';
@@ -14,14 +14,14 @@ export default function EditerMeditation() {
   const { d, palette, enregistrerMeditation, supprimerMeditation, setPosition, t } = useApp();
   const p = useLocalSearchParams<{ mode?: TypeMeditation; id?: string; livre?: string; chapitre?: string; verset?: string; fin?: string }>();
   const existante = p.id ? d.meditations.find((m) => m.id === p.id) : undefined;
-  const mode: TypeMeditation = existante?.type ?? p.mode ?? 'generee';
+  const mode: TypeMeditation = existante?.type ?? (p.mode === 'jour' ? 'jour' : 'perso');
   const version = d.reglages.version;
 
   const refInitiale: Ref | undefined = existante?.ref ?? (p.livre ? { livre: Number(p.livre), chapitre: Number(p.chapitre), verset: Number(p.verset), fin: p.fin ? Number(p.fin) : undefined } : undefined);
   const [ref, setRef] = useState<Ref | undefined>(refInitiale);
   const [saisieRef, setSaisieRef] = useState(refInitiale ? formaterRef(refInitiale) : '');
   const [champs, setChamps] = useState<ChampsMeditation>(
-    () => (existante ? migrerChamps(existante.champs) : null) ?? (mode !== 'perso' && refInitiale ? genererMeditation(refInitiale, version) : meditationVide()),
+    () => (existante ? migrerChamps(existante.champs) : null) ?? meditationVide(),
   );
   const [id, setId] = useState<string | undefined>(existante?.id);
   const [enregistre, setEnregistre] = useState(false);
@@ -113,12 +113,6 @@ export default function EditerMeditation() {
             }}
           />
         </Carte>
-      )}
-
-      {mode !== 'perso' && (
-        <Texte v="doux">
-          Médite d’abord le passage. Toutes les réponses ont été préparées à partir du texte : relis-les, complète-les et modifie-les librement pour qu’elles deviennent les tiennes.
-        </Texte>
       )}
 
       <View style={{ gap: 6 }}>

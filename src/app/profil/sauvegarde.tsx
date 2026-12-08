@@ -16,7 +16,7 @@ const CONTENU: [React.ComponentProps<typeof Icone>['nom'], string][] = [
   ['create-outline', 'Notes'],
   ['color-fill-outline', 'Surlignages'],
   ['heart-outline', 'Versets favoris'],
-  ['leaf-outline', 'Méditations (du jour, guidées, personnelles)'],
+  ['leaf-outline', 'Méditations (du jour et personnelles)'],
   ['time-outline', 'Historique d’activité, temps de lecture, séries de jours'],
   ['book-outline', 'Chapitres lus et progression dans la Bible'],
   ['bookmark-outline', 'Position de lecture'],
