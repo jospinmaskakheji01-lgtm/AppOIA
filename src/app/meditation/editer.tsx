@@ -123,12 +123,16 @@ export default function EditerMeditation() {
         <TextInput value={champs.titre} onChangeText={(v) => setChamps({ ...champs, titre: v })} placeholder="Donne un titre à ta méditation" placeholderTextColor={palette.texteDoux} style={champStyle(palette)} />
       </View>
 
-      {CHAMPS.map((c, i) => (
+      <Texte v="section" style={{ marginTop: 6 }}>Méthode OIA</Texte>
+      {CHAMPS.map((c) => (
         <View key={c.cle} style={{ gap: 6 }}>
+          {!c.oia && c.cle === 'priere' && <Texte v="section" style={{ marginTop: 10 }}>Pour prolonger</Texte>}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: palette.primaire, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: palette.primaireTexte, fontWeight: '800', fontSize: 12 }}>{i + 1}</Text>
-            </View>
+            {c.oia ? (
+              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: palette.primaire, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: palette.primaireTexte, fontWeight: '800', fontSize: 13 }}>{c.label[0]}</Text>
+              </View>
+            ) : null}
             <Texte v="sousTitre">{c.label}</Texte>
           </View>
           <Texte v="petit">{c.aide}</Texte>
@@ -139,7 +143,7 @@ export default function EditerMeditation() {
             placeholder="Écris ici…"
             placeholderTextColor={palette.texteDoux}
             textAlignVertical="top"
-            style={[champStyle(palette), { minHeight: 96, lineHeight: 23 }]}
+            style={[champStyle(palette), { minHeight: c.oia ? 110 : 80, lineHeight: 23 }]}
           />
         </View>
       ))}

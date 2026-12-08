@@ -18,12 +18,32 @@ export interface ChampsMeditation {
   resolution: string;
 }
 
-export const CHAMPS: { cle: keyof Omit<ChampsMeditation, 'titre'>; label: string; aide: string }[] = [
-  { cle: 'observation', label: 'Observer', aide: 'Que dit le texte ? Qui parle, à qui, quels mots reviennent ?' },
-  { cle: 'reflexion', label: 'Comprendre', aide: 'Que me révèle ce texte sur Dieu, sur moi, sur les autres ?' },
-  { cle: 'application', label: 'Appliquer', aide: 'Qu’est-ce que ce texte change concrètement dans ma journée ?' },
-  { cle: 'priere', label: 'Prier', aide: 'Réponds à Dieu avec tes propres mots.' },
-  { cle: 'resolution', label: 'Retenir', aide: 'Une phrase ou un engagement à garder aujourd’hui.' },
+/**
+ * Méthode OIA : Observation, Interprétation, Application.
+ * La prière et la phrase à retenir sont des prolongements facultatifs.
+ * (Les clés internes restent stables pour ne pas perdre les méditations déjà enregistrées.)
+ */
+export const CHAMPS: { cle: keyof Omit<ChampsMeditation, 'titre'>; label: string; aide: string; oia: boolean }[] = [
+  {
+    cle: 'observation',
+    label: 'Observation',
+    aide: 'Que dit le texte ? Qui parle, à qui, où, quand ? Quels mots reviennent ou ressortent ?',
+    oia: true,
+  },
+  {
+    cle: 'reflexion',
+    label: 'Interprétation',
+    aide: 'Que veut dire le texte ? Que signifiait-il pour ses premiers lecteurs, et que révèle-t-il de Dieu ?',
+    oia: true,
+  },
+  {
+    cle: 'application',
+    label: 'Application',
+    aide: 'Que vais-je faire ? Une promesse à croire, un exemple à suivre, un changement concret aujourd’hui.',
+    oia: true,
+  },
+  { cle: 'priere', label: 'Prière', aide: 'Facultatif : réponds à Dieu avec tes propres mots.', oia: false },
+  { cle: 'resolution', label: 'À retenir', aide: 'Facultatif : une phrase ou un engagement à garder aujourd’hui.', oia: false },
 ];
 
 interface Theme {
