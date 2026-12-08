@@ -9,42 +9,104 @@
 import { formaterRef, hacher, normaliser, Ref, texteRef } from '../lib/bible';
 import { Genre, livreParId } from './livres';
 
-export interface ChampsMeditation {
-  titre: string;
-  observation: string;
-  reflexion: string;
-  application: string;
-  priere: string;
-  resolution: string;
+/**
+ * Réponses d'une méditation : `titre` plus une entrée par question (voir ETAPES).
+ * Les anciennes méditations (observation, reflexion, application, priere,
+ * resolution) sont converties à l'ouverture par `migrerChamps`.
+ */
+export type ChampsMeditation = { titre: string } & Record<string, string>;
+
+export interface Question {
+  cle: string;
+  texte: string;
+}
+
+export interface Etape {
+  id: string;
+  lettre: string;
+  label: string;
+  consigne: string;
+  questions: Question[];
+  /** false pour les prolongements (Priez, Obéissez). */
+  oia: boolean;
 }
 
 /**
- * Méthode OIA : Observation, Interprétation, Application.
- * La prière et la phrase à retenir sont des prolongements facultatifs.
- * (Les clés internes restent stables pour ne pas perdre les méditations déjà enregistrées.)
+ * Méthode O.I.A simplifiée (École d'Apollos).
+ * Questions A : observation et interprétation ; questions B : application.
+ * Puis « Priez » et « Obéissez ».
  */
-export const CHAMPS: { cle: keyof Omit<ChampsMeditation, 'titre'>; label: string; aide: string; oia: boolean }[] = [
+export const ETAPES: Etape[] = [
   {
-    cle: 'observation',
+    id: 'observation',
+    lettre: 'O',
     label: 'Observation',
-    aide: 'Que dit le texte ? Qui parle, à qui, où, quand ? Quels mots reviennent ou ressortent ?',
+    consigne: 'Questions A : que dit le passage ?',
     oia: true,
+    questions: [
+      { cle: 'o_qui', texte: 'De qui ou de quoi parlent ces versets ?' },
+      { cle: 'o_exemple', texte: 'Y a-t-il un exemple à suivre ou à ne pas suivre ?' },
+      { cle: 'o_ordre', texte: 'Y a-t-il un ordre auquel obéir ?' },
+      { cle: 'o_promesse', texte: 'Y a-t-il une promesse ?' },
+      { cle: 'o_avertissement', texte: 'Y a-t-il un avertissement ?' },
+    ],
   },
   {
-    cle: 'reflexion',
+    id: 'interpretation',
+    lettre: 'I',
     label: 'Interprétation',
-    aide: 'Que veut dire le texte ? Que signifiait-il pour ses premiers lecteurs, et que révèle-t-il de Dieu ?',
+    consigne: 'Questions A : que veut dire le passage ?',
     oia: true,
+    questions: [
+      { cle: 'i_dieu', texte: 'Ce passage m’apprend-il quelque chose sur Dieu le Père, Dieu le Fils et Dieu le Saint-Esprit ?' },
+      { cle: 'i_verite', texte: 'Quelle vérité Dieu me révèle-t-il ?' },
+      { cle: 'i_passages', texte: 'Y a-t-il d’autres passages de la Bible qui m’aident à comprendre ce que j’ai lu ?' },
+    ],
   },
   {
-    cle: 'application',
+    id: 'application',
+    lettre: 'A',
     label: 'Application',
-    aide: 'Que vais-je faire ? Une promesse à croire, un exemple à suivre, un changement concret aujourd’hui.',
+    consigne: 'Questions B : pour ma prière, y a-t-il quelque chose que Dieu me montre ?',
     oia: true,
+    questions: [
+      { cle: 'a_verset', texte: 'Quel est le verset qui m’interpelle le plus ? (le plus beau verset)' },
+      { cle: 'a_repentir', texte: 'Dont j’ai à me repentir ?' },
+      { cle: 'a_croire', texte: 'Auquel croire et obéir ?' },
+      { cle: 'a_louer', texte: 'Pour lequel le remercier et le louer ?' },
+      { cle: 'a_demande', texte: 'Pour lequel lui formuler une demande ?' },
+    ],
   },
-  { cle: 'priere', label: 'Prière', aide: 'Facultatif : réponds à Dieu avec tes propres mots.', oia: false },
-  { cle: 'resolution', label: 'À retenir', aide: 'Facultatif : une phrase ou un engagement à garder aujourd’hui.', oia: false },
+  {
+    id: 'priez',
+    lettre: 'P',
+    label: 'Priez',
+    consigne: 'Transforme en prière tout ce que tu as médité.',
+    oia: false,
+    questions: [
+      { cle: 'p_priere', texte: 'Ma prière' },
+      { cle: 'p_proclamation', texte: 'Mes proclamations, sur la base de cette méditation' },
+      { cle: 'p_memoriser', texte: 'Le verset que je mémorise' },
+    ],
+  },
+  {
+    id: 'obeissez',
+    lettre: '✓',
+    label: 'Obéissez',
+    consigne: 'Va et mets en pratique ce que Dieu t’a dit.',
+    oia: false,
+    questions: [{ cle: 'ob_pratique', texte: 'Ce que je vais mettre en pratique' }],
+  },
 ];
+
+export const TOUTES_QUESTIONS = ETAPES.flatMap((e) => e.questions);
+
+/** Convertit une méditation enregistrée avec l'ancien format. */
+export function migrerChamps(c: Record<string, string>): ChampsMeditation {
+  if (!('observation' in c) && !('reflexion' in c)) return c as ChampsMeditation;
+  const { observation = '', reflexion = '', application = '', priere = '', resolution = '', titre = '', ...reste } = c;
+  return { ...reste, titre, o_qui: observation, i_verite: reflexion, ob_pratique: application, p_priere: priere, p_memoriser: resolution };
+}
 
 interface Theme {
   id: string;
@@ -327,53 +389,270 @@ export function detecterTheme(texte: string): Theme {
   return meilleur;
 }
 
-/** Mot le plus significatif du verset, pour la question d'observation. */
-function motCle(texte: string, theme: Theme): string | null {
-  const t = normaliser(texte);
-  const trouve = theme.mots.find((m) => contientMot(t, m));
-  if (trouve) {
-    const n = normaliser(trouve);
-    const idx = t.search(new RegExp(`(^|[^a-z])${n}`)) + (t.startsWith(n) ? 0 : 1);
-    const mot = texte.slice(idx).match(/^[\p{L}-]+/u);
-    return mot ? mot[0] : trouve;
-  }
-  return null;
+/** Compléments par thème pour les questions de la méthode O.I.A simplifiée. */
+interface Complement {
+  exemple: string;
+  dieu: string;
+  passages: string;
+  repentir: string;
+  croire: string;
+  louer: string;
+  demande: string;
+  proclamation: string;
 }
 
+const COMPLEMENTS: Record<string, Complement> = {
+  amour: {
+    exemple: 'Suivre l’exemple de Dieu qui aime le premier, sans attendre d’être aimé en retour.',
+    dieu: 'Le Père aime le monde au point de donner son Fils ; le Fils se donne lui-même ; l’Esprit répand cet amour dans nos cœurs.',
+    passages: '1 Jean 4:9-10 ; Romains 5:8 ; 1 Corinthiens 13:4-7',
+    repentir: 'D’un amour sélectif : je n’aime facilement que ceux qui m’aiment.',
+    croire: 'Croire que je suis aimé de Dieu, et obéir au commandement de m’aimer les uns les autres.',
+    louer: 'Pour son amour gratuit, manifesté à la croix.',
+    demande: 'Qu’il me donne d’aimer une personne qui m’est difficile.',
+    proclamation: 'Je proclame que rien ne peut me séparer de l’amour de Dieu manifesté en Jésus-Christ.',
+  },
+  foi: {
+    exemple: 'Suivre l’exemple de celui qui s’appuie sur Dieu plutôt que sur sa propre intelligence ; ne pas suivre celui qui doute et se décourage.',
+    dieu: 'Dieu est fidèle et digne de confiance : il tient ce qu’il promet.',
+    passages: 'Hébreux 11:1, 6 ; Proverbes 3:5-6 ; Romains 10:17',
+    repentir: 'De l’inquiétude et des moments où je me suis appuyé sur mes propres forces.',
+    croire: 'Croire que Dieu est fidèle, et lui remettre mes décisions.',
+    louer: 'Pour sa fidélité passée dans ma vie.',
+    demande: 'Qu’il augmente ma foi dans la situation qui me préoccupe.',
+    proclamation: 'Je proclame que Dieu est fidèle et que je peux m’appuyer sur lui de tout mon cœur.',
+  },
+  paix: {
+    exemple: 'Suivre l’exemple de celui qui dépose ses soucis devant Dieu au lieu de les porter seul.',
+    dieu: 'Dieu donne une paix qui surpasse toute intelligence ; Jésus laisse sa paix à ses disciples.',
+    passages: 'Philippiens 4:6-7 ; Jean 14:27 ; Ésaïe 26:3',
+    repentir: 'De l’inquiétude qui m’a fait oublier de prier.',
+    croire: 'Croire que Dieu garde mon cœur, et obéir à l’appel à lui faire connaître mes besoins.',
+    louer: 'Pour la paix qu’il donne au milieu des difficultés.',
+    demande: 'Qu’il calme ce qui s’agite en moi et dans ma famille.',
+    proclamation: 'Je proclame que la paix de Dieu garde mon cœur et mes pensées en Jésus-Christ.',
+  },
+  force: {
+    exemple: 'Suivre l’exemple de celui qui affronte la peur en comptant sur la présence de Dieu.',
+    dieu: 'Dieu est avec les siens : il fortifie, secourt et soutient.',
+    passages: 'Ésaïe 41:10 ; Philippiens 4:13 ; 2 Corinthiens 12:9',
+    repentir: 'D’avoir laissé la peur décider à ma place.',
+    croire: 'Croire que Dieu est avec moi, et obéir à l’ordre de ne pas craindre.',
+    louer: 'Pour son secours dans les moments où j’étais faible.',
+    demande: 'Qu’il me donne du courage pour la situation qui m’effraie.',
+    proclamation: 'Je proclame que je puis tout par celui qui me fortifie.',
+  },
+  pardon: {
+    exemple: 'Suivre l’exemple de celui qui confesse sa faute et reçoit la grâce ; ne pas suivre celui qui cache son péché.',
+    dieu: 'Le Père est miséricordieux ; par le sacrifice du Fils, il pardonne et purifie.',
+    passages: '1 Jean 1:9 ; Psaume 103:12 ; Éphésiens 4:32',
+    repentir: 'Du péché que Dieu me montre aujourd’hui, et des rancunes que je garde.',
+    croire: 'Croire que je suis pardonné, et obéir à l’appel à pardonner à mon tour.',
+    louer: 'Pour sa grâce plus grande que mes fautes.',
+    demande: 'Qu’il me donne la force de pardonner ou de demander pardon.',
+    proclamation: 'Je proclame que le sang de Jésus me purifie de tout péché.',
+  },
+  priere: {
+    exemple: 'Suivre l’exemple de celui qui prie avec persévérance et confiance.',
+    dieu: 'Dieu écoute ses enfants ; Jésus intercède pour nous et l’Esprit nous aide dans notre faiblesse.',
+    passages: 'Matthieu 7:7-8 ; 1 Thessaloniciens 5:17 ; Romains 8:26',
+    repentir: 'De la négligence de la prière.',
+    croire: 'Croire que Dieu entend, et obéir à l’appel à demander, chercher et frapper.',
+    louer: 'Pour les prières qu’il a déjà exaucées.',
+    demande: 'Qu’il m’apprenne à prier et qu’il réponde aux besoins que je lui confie.',
+    proclamation: 'Je proclame que Dieu entend mes prières et y répond selon sa volonté.',
+  },
+  parole: {
+    exemple: 'Suivre l’exemple de celui qui médite la Parole et la met en pratique.',
+    dieu: 'Dieu parle : sa Parole est vivante, efficace, et elle éclaire le chemin.',
+    passages: 'Psaume 119:105 ; 2 Timothée 3:16-17 ; Josué 1:8',
+    repentir: 'D’avoir écouté la Parole sans la mettre en pratique.',
+    croire: 'Croire que la Parole de Dieu est vraie, et obéir à ce qu’elle me demande aujourd’hui.',
+    louer: 'Pour sa Parole qui guide et nourrit.',
+    demande: 'Qu’il ouvre mon intelligence pour comprendre et vivre sa Parole.',
+    proclamation: 'Je proclame que la Parole de Dieu est une lampe à mes pieds et une lumière sur mon sentier.',
+  },
+  esperance: {
+    exemple: 'Suivre l’exemple de celui qui garde les yeux fixés sur les promesses de Dieu.',
+    dieu: 'Dieu est le Dieu de l’espérance : ses compassions se renouvellent chaque matin.',
+    passages: 'Romains 15:13 ; Lamentations 3:22-23 ; 1 Pierre 1:3',
+    repentir: 'Du découragement qui m’a fait douter de l’avenir que Dieu prépare.',
+    croire: 'Croire que Dieu achèvera ce qu’il a commencé.',
+    louer: 'Pour l’espérance vivante qu’il donne par la résurrection de Jésus.',
+    demande: 'Qu’il remplisse de joie et de paix ceux qui sont découragés autour de moi.',
+    proclamation: 'Je proclame que mon espérance est en Dieu et qu’elle ne sera pas confondue.',
+  },
+  sagesse: {
+    exemple: 'Suivre l’exemple de celui qui demande la sagesse à Dieu ; ne pas suivre celui qui se croit sage à ses propres yeux.',
+    dieu: 'Dieu est la source de la sagesse ; il la donne généreusement à qui la demande.',
+    passages: 'Jacques 1:5 ; Proverbes 9:10 ; Proverbes 3:5-6',
+    repentir: 'D’avoir pris des décisions sans le consulter.',
+    croire: 'Croire que Dieu dirige mes pas, et obéir à l’appel à le reconnaître dans toutes mes voies.',
+    louer: 'Pour sa direction dans mes choix passés.',
+    demande: 'Qu’il me donne la sagesse pour la décision que je dois prendre.',
+    proclamation: 'Je proclame que Dieu aplanit mes sentiers quand je le reconnais dans toutes mes voies.',
+  },
+  service: {
+    exemple: 'Suivre l’exemple de Jésus, venu non pour être servi mais pour servir.',
+    dieu: 'Le Fils s’est fait serviteur ; Dieu voit et récompense le service fait en secret.',
+    passages: 'Marc 10:45 ; Galates 5:13 ; Matthieu 25:40',
+    repentir: 'De l’indifférence envers les besoins de mon prochain.',
+    croire: 'Croire que servir les autres, c’est servir Christ, et obéir en rendant un service concret.',
+    louer: 'Pour ceux qu’il a placés sur ma route pour me servir.',
+    demande: 'Qu’il ouvre mes yeux sur une personne à aider aujourd’hui.',
+    proclamation: 'Je proclame que ma vie est au service de Dieu et de mon prochain.',
+  },
+  joie: {
+    exemple: 'Suivre l’exemple de celui qui loue Dieu en toute circonstance.',
+    dieu: 'Dieu est la source de la vraie joie ; il y a d’abondantes joies devant sa face.',
+    passages: 'Philippiens 4:4 ; Psaume 16:11 ; Néhémie 8:10',
+    repentir: 'De l’ingratitude et des plaintes.',
+    croire: 'Croire que la joie de l’Éternel est ma force, et obéir à l’appel à me réjouir en lui.',
+    louer: 'Pour cinq grâces précises reçues cette semaine.',
+    demande: 'Qu’il renouvelle ma joie et celle de ceux qui sont dans la tristesse.',
+    proclamation: 'Je proclame que la joie de l’Éternel est ma force.',
+  },
+  presence: {
+    exemple: 'Suivre l’exemple de celui qui marche avec Dieu et se confie en sa protection.',
+    dieu: 'Dieu est présent : comme un berger, il conduit, protège et ne quitte pas les siens.',
+    passages: 'Psaume 23:4 ; Matthieu 28:20 ; Hébreux 13:5',
+    repentir: 'D’avoir vécu comme si Dieu était loin.',
+    croire: 'Croire que Dieu est avec moi chaque jour, et marcher selon sa présence.',
+    louer: 'Pour sa présence fidèle, même dans les vallées sombres.',
+    demande: 'Qu’il me fasse sentir sa présence dans ce que je traverse.',
+    proclamation: 'Je proclame que l’Éternel est mon berger et que je ne manquerai de rien.',
+  },
+  general: {
+    exemple: 'Observe l’attitude de chaque personne du passage : laquelle imiter, laquelle éviter ?',
+    dieu: 'Ce passage montre un Dieu qui parle et agit pour son peuple ; cherche ce qu’il révèle de son caractère.',
+    passages: 'Psaume 119:18 ; 2 Timothée 3:16-17 ; Josué 1:8',
+    repentir: 'De ce que ce passage met en lumière dans ma vie.',
+    croire: 'Croire ce que ce passage affirme de Dieu, et obéir à ce qu’il demande.',
+    louer: 'Pour ce que ce passage révèle de sa bonté.',
+    demande: 'Qu’il m’aide à vivre ce que j’ai compris aujourd’hui.',
+    proclamation: 'Je proclame que la Parole de Dieu est vraie et qu’elle s’accomplit dans ma vie.',
+  },
+};
+
+const NOMS_DIVINS = new Set(['Dieu', 'Eternel', 'Éternel', 'Seigneur', 'Jésus', 'Christ', 'Esprit', 'Père', 'Fils', 'Agneau', 'Saint', 'Très', 'Tout', 'Car', 'Et', 'Mais', 'Or', 'Ainsi', 'Je', 'Tu', 'Il', 'Elle', 'Nous', 'Vous', 'Ils', 'Que', 'Qui', 'Ne', 'Oui', 'Voici', 'Heureux', 'Ô', 'Amen', 'Alors', 'Quand', 'Si', 'Le', 'La', 'Les', 'Un', 'Une', 'Ce', 'Cette', 'Mon', 'Ma', 'Mes', 'Ton', 'Ta', 'Tes', 'Son', 'Sa', 'Ses']);
+
+/** Découpe le texte en propositions (sans la ponctuation finale). */
+const propositions = (texte: string) =>
+  texte
+    .split(/(?<=[.;:!?])\s+/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 3);
+
+const IMPERATIFS = ['crains', 'sois', 'va', 'viens', 'prends', 'garde', 'cherche', 'demande', 'reconnais', 'fais', 'ecoute', 'souviens', 'rejouis', 'benis', 'loue', 'aime', 'confie', 'regarde', 'conduis', 'sonde', 'eprouve', 'lave', 'cree', 'rends', 'enseigne', 'dis', 'remets', 'recommande', 'fortifie', 'attends'];
+
+function estImperatif(p: string): boolean {
+  const n = normaliser(p).replace(/^[«"\s-]+/, '');
+  const premier = n.match(/^(?:ne\s+|n'|et\s+|mais\s+)?([a-z]+)/)?.[1] ?? '';
+  if (n.endsWith('?')) return false;
+  return (
+    /(ez|ons)$/.test(premier) ||
+    /^(ne |n')?(vous |te |t'|nous )?[a-z]+ez\b/.test(n) ||
+    /^[a-z]+-(toi|moi|nous|vous|le|la|les|lui|en)\b/.test(n) ||
+    /\b(faites|soyez|priez|aimez|venez|allez|ayez|veillez|demandez|cherchez|frappez|rejouissez-vous|repentez-vous)\b/.test(n) ||
+    IMPERATIFS.includes(premier)
+  );
+}
+
+const FAUX_FUTURS = new Set(['vers', 'terre', 'contre', 'entre', 'notre', 'votre', 'autre', 'pierre', 'guerre', 'livre', 'encore', 'bras', 'gras', 'ira', 'tira', 'sara', 'impura', 'environs', 'marrons', 'larrons', 'chair']);
+
+function estPromesse(p: string): boolean {
+  const n = normaliser(p);
+  if (/je suis avec|je te |je vous |il te |il vous |heureux|vie eternelle|sera sauve|afin que/.test(n)) return true;
+  return (n.match(/\b[a-z]{3,}(rai|ras|ra|rons|rez|ront)\b/g) ?? []).some((m) => !FAUX_FUTURS.has(m));
+}
+
+const MOTS_AVERTISSEMENT = ['malheur', 'prenez garde', 'gardez-vous', 'garde-toi', 'jugement', 'perira', 'periront', 'perissent', 'colere', 'chatiment', 'trompez', 'mechant', 'insense', 'mauvaise voie', 'condamn', 'feu eternel'];
+
+const citer = (p: string) => `« ${p.replace(/^[«"\s]+|[»"\s]+$/g, '')} »`;
+
 export function genererMeditation(ref: Ref, version = 'lsg'): ChampsMeditation {
-  const texte = texteRef(ref, version);
+  const fin = ref.fin ?? ref.verset;
+  const versets = Array.from({ length: fin - ref.verset + 1 }, (_, i) => texteRef({ ...ref, verset: ref.verset + i, fin: undefined }, version));
+  const texte = versets.join(' ');
+  const n = normaliser(texte);
   const livre = livreParId(ref.livre);
   const theme = detecterTheme(texte);
+  const c = COMPLEMENTS[theme.id] ?? COMPLEMENTS.general;
   const graine = hacher(formaterRef(ref));
-  const mot = motCle(texte, theme);
-  const observation = [
-    `${CONTEXTE_GENRE[livre.genre]}`,
-    mot
-      ? `Remarque le mot « ${mot} » : il porte le cœur du verset. Relis la phrase en t’y arrêtant.`
-      : 'Relis le verset lentement et repère qui parle, à qui, et quel verbe porte l’action principale.',
-    `Thème principal : ${theme.nom.toLowerCase()}.`,
-  ].join('\n\n');
+  const props = propositions(texte);
+
+  // De qui ou de quoi ?
+  const sujets: string[] = [];
+  if (/\b(dieu|l'eternel|eternel|seigneur|tres-haut|tout-puissant)\b/.test(n) && !/seigneur jesus/.test(n)) sujets.push('Dieu');
+  if (/\b(jesus|christ|fils de l'homme|agneau)\b/.test(n)) sujets.push('Jésus-Christ');
+  if (/\besprit\b/.test(n)) sujets.push('le Saint-Esprit');
+  const noms = [
+    ...new Set(
+      (texte.match(/(?<=[\p{Ll},] )\p{Lu}[\p{Ll}]{2,}(?![\p{L}-])/gu) ?? []).filter((m) => !NOMS_DIVINS.has(m) && !IMPERATIFS.includes(normaliser(m)) && !/ez$/.test(m)),
+    ),
+  ];
+  sujets.push(...noms.slice(0, 3));
+  if (/\b(je|moi|mon|ma|mes)\b/.test(n)) sujets.push(livre.genre === 'poesie' ? 'le psalmiste ou l’auteur, qui parle à la première personne' : 'celui qui parle');
+  if (/\b(vous|nous)\b/.test(n)) sujets.push(livre.genre === 'epitres' ? 'les croyants à qui la lettre est adressée' : 'le peuple ou les auditeurs');
+  const oQui = `${sujets.length ? `Ces versets parlent de ${sujets.join(', ')}.` : 'Relis le passage pour repérer les personnes et les choses dont il parle.'} Le sujet principal : ${theme.nom.toLowerCase()}.\n${CONTEXTE_GENRE[livre.genre]}`;
+
+  // Exemple, ordre, promesse, avertissement.
+  const acteur = livre.genre === 'evangiles' && /\bjesus\b/.test(n) ? 'Jésus' : noms[0];
+  const oExemple = acteur && (livre.genre === 'histoire' || livre.genre === 'evangiles') ? `Observe l’attitude de ${acteur} : qu’a-t-il fait, et que faut-il imiter ou éviter ?\n${c.exemple}` : c.exemple;
+  const ordres = props.filter(estImperatif).slice(0, 2);
+  const oOrdre = ordres.length ? `Oui : ${ordres.map(citer).join(' ')}` : 'Pas d’ordre direct dans ces versets. Demande-toi quelle attitude ils appellent à adopter.';
+  const promesses = props.filter(estPromesse).slice(0, 2);
+  const oPromesse = promesses.length ? `Oui : ${promesses.map(citer).join(' ')}` : 'Pas de promesse explicite ici. Cherche-en une dans le reste du chapitre.';
+  const avert = props.filter((p) => MOTS_AVERTISSEMENT.some((m) => normaliser(p).includes(m))).slice(0, 1);
+  const oAvert = avert.length ? `Oui : ${citer(avert[0])}` : 'Pas d’avertissement direct dans ces versets.';
+
+  // Trinité.
+  const personnes = [
+    /\b(dieu|l'eternel|eternel|pere|tres-haut)\b/.test(n) && 'Dieu le Père',
+    /\b(jesus|christ|fils|agneau)\b/.test(n) && 'Dieu le Fils',
+    /\besprit\b/.test(n) && 'le Saint-Esprit',
+  ].filter(Boolean);
+  const iDieu = personnes.length ? `Oui, ce passage parle de ${personnes.join(', ')}. ${c.dieu}` : `Ce passage ne nomme pas directement Dieu, mais il montre que ${c.dieu.charAt(0).toLowerCase()}${c.dieu.slice(1)}`;
+
+  // Plus beau verset : celui qui contient le plus de mots du thème.
+  const scores = versets.map((v) => theme.mots.reduce((a, m) => a + (normaliser(v).includes(normaliser(m)) ? 1 : 0), 0));
+  const iBeau = scores.indexOf(Math.max(...scores));
+  const refBeau = { ...ref, verset: ref.verset + iBeau, fin: undefined };
+  const beau = versets[iBeau] ?? texte;
+
   return {
     titre: theme.nom,
-    observation,
-    reflexion: choisir(theme.reflexions, graine),
-    application: choisir(theme.applications, graine, 1),
-    priere: choisir(theme.prieres, graine, 2),
-    resolution: `Aujourd’hui, je garde dans mon cœur : « ${courte(texte)} » (${formaterRef(ref)}).`,
+    o_qui: oQui,
+    o_exemple: oExemple,
+    o_ordre: oOrdre,
+    o_promesse: oPromesse,
+    o_avertissement: oAvert,
+    i_dieu: iDieu,
+    i_verite: choisir(theme.reflexions, graine),
+    i_passages: c.passages,
+    a_verset: `${formaterRef(refBeau)} : « ${courte(beau)} »`,
+    a_repentir: c.repentir,
+    a_croire: c.croire,
+    a_louer: c.louer,
+    a_demande: c.demande,
+    p_priere: choisir(theme.prieres, graine, 2),
+    p_proclamation: `${c.proclamation} (${formaterRef(ref)})`,
+    p_memoriser: `${formaterRef(refBeau)} : « ${courte(beau)} »`,
+    ob_pratique: choisir(theme.applications, graine, 1),
   };
 }
 
 function courte(texte: string): string {
-  if (texte.length <= 140) return texte;
-  const coupe = texte.slice(0, 140);
+  if (texte.length <= 160) return texte;
+  const coupe = texte.slice(0, 160);
   return coupe.slice(0, coupe.lastIndexOf(' ')) + '…';
 }
 
-export const meditationVide = (): ChampsMeditation => ({
-  titre: '',
-  observation: '',
-  reflexion: '',
-  application: '',
-  priere: '',
-  resolution: '',
-});
+export const meditationVide = (): ChampsMeditation => {
+  const c: ChampsMeditation = { titre: '' };
+  TOUTES_QUESTIONS.forEach((q) => (c[q.cle] = ''));
+  return c;
+};
+
+/** Résumé court d'une méditation, pour les listes. */
+export const resumeMeditation = (c: ChampsMeditation): string => c.ob_pratique || c.i_verite || c.a_verset || '';

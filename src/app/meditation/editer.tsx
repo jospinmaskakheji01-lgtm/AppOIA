@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
 import { Bouton, BoutonIcone, Carte, Ecran, Texte, TexteBiblique } from '../../components/ui';
-import { CHAMPS, ChampsMeditation, genererMeditation, meditationVide } from '../../data/meditations';
+import { ChampsMeditation, ETAPES, genererMeditation, meditationVide, migrerChamps } from '../../data/meditations';
 import { versionParId } from '../../data/versions';
 import { partager } from '../../lib/actions';
 import { arreterLecture, lireTexte } from '../../lib/audio';
@@ -21,7 +21,7 @@ export default function EditerMeditation() {
   const [ref, setRef] = useState<Ref | undefined>(refInitiale);
   const [saisieRef, setSaisieRef] = useState(refInitiale ? formaterRef(refInitiale) : '');
   const [champs, setChamps] = useState<ChampsMeditation>(
-    () => existante?.champs ?? (mode !== 'perso' && refInitiale ? genererMeditation(refInitiale, version) : meditationVide()),
+    () => (existante ? migrerChamps(existante.champs) : null) ?? (mode !== 'perso' && refInitiale ? genererMeditation(refInitiale, version) : meditationVide()),
   );
   const [id, setId] = useState<string | undefined>(existante?.id);
   const [enregistre, setEnregistre] = useState(false);
@@ -29,7 +29,7 @@ export default function EditerMeditation() {
 
   const texte = useMemo(() => (ref ? texteRef(ref, version) : ''), [ref, version]);
   const titreEcran = mode === 'jour' ? t('mediter.duJour') : mode === 'perso' ? t('mediter.perso') : t('mediter.generee');
-  const rempli = Object.values(champs).some((v) => v.trim());
+  const rempli = Object.values(champs).some((v) => v?.trim());
 
   const changerRef = (s: string) => {
     setSaisieRef(s);
@@ -41,7 +41,10 @@ export default function EditerMeditation() {
     [
       champs.titre,
       ref ? `« ${texte} » — ${formaterRef(ref)} (${versionParId(version).abrev})` : '',
-      ...CHAMPS.map((c) => (champs[c.cle].trim() ? `${c.label} : ${champs[c.cle].trim()}` : '')),
+      ...ETAPES.map((e) => {
+        const rep = e.questions.filter((q) => champs[q.cle]?.trim()).map((q) => `${q.texte}\n${champs[q.cle].trim()}`);
+        return rep.length ? `${e.label.toUpperCase()}\n${rep.join('\n\n')}` : '';
+      }),
     ]
       .filter(Boolean)
       .join('\n\n');
@@ -114,7 +117,7 @@ export default function EditerMeditation() {
 
       {mode !== 'perso' && (
         <Texte v="doux">
-          Tous les champs ont été préparés à partir du verset. Lis-les lentement, puis modifie-les librement pour qu’ils deviennent ta propre prière.
+          Médite d’abord le passage. Toutes les réponses ont été préparées à partir du texte : relis-les, complète-les et modifie-les librement pour qu’elles deviennent les tiennes.
         </Texte>
       )}
 
@@ -123,28 +126,34 @@ export default function EditerMeditation() {
         <TextInput value={champs.titre} onChangeText={(v) => setChamps({ ...champs, titre: v })} placeholder="Donne un titre à ta méditation" placeholderTextColor={palette.texteDoux} style={champStyle(palette)} />
       </View>
 
-      <Texte v="section" style={{ marginTop: 6 }}>Méthode OIA</Texte>
-      {CHAMPS.map((c) => (
-        <View key={c.cle} style={{ gap: 6 }}>
-          {!c.oia && c.cle === 'priere' && <Texte v="section" style={{ marginTop: 10 }}>Pour prolonger</Texte>}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            {c.oia ? (
-              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: palette.primaire, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: palette.primaireTexte, fontWeight: '800', fontSize: 13 }}>{c.label[0]}</Text>
-              </View>
-            ) : null}
-            <Texte v="sousTitre">{c.label}</Texte>
+      <Texte v="section" style={{ marginTop: 6 }}>Méthode O.I.A simplifiée</Texte>
+      {ETAPES.map((e) => (
+        <View key={e.id} style={{ gap: 10 }}>
+          {e.id === 'priez' && <Texte v="section" style={{ marginTop: 10 }}>Pour prolonger</Texte>}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: e.oia ? palette.primaire : palette.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: palette.primaireTexte, fontWeight: '800', fontSize: 14 }}>{e.lettre}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Texte v="sousTitre">{e.label}</Texte>
+              <Texte v="petit">{e.consigne}</Texte>
+            </View>
           </View>
-          <Texte v="petit">{c.aide}</Texte>
-          <TextInput
-            multiline
-            value={champs[c.cle]}
-            onChangeText={(v) => setChamps({ ...champs, [c.cle]: v })}
-            placeholder="Écris ici…"
-            placeholderTextColor={palette.texteDoux}
-            textAlignVertical="top"
-            style={[champStyle(palette), { minHeight: c.oia ? 110 : 80, lineHeight: 23 }]}
-          />
+          {e.questions.map((q) => (
+            <View key={q.cle} style={{ gap: 6, paddingLeft: 6 }}>
+              <Texte style={{ fontWeight: '600', fontSize: 15 }}>{q.texte}</Texte>
+              <TextInput
+                multiline
+                scrollEnabled={false}
+                value={champs[q.cle] ?? ''}
+                onChangeText={(v) => setChamps({ ...champs, [q.cle]: v })}
+                placeholder="Écris ici…"
+                placeholderTextColor={palette.texteDoux}
+                textAlignVertical="top"
+                style={[champStyle(palette), { minHeight: 64, lineHeight: 22, fontSize: 15 }]}
+              />
+            </View>
+          ))}
         </View>
       ))}
 

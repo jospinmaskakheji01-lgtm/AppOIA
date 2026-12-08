@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Carte, Ecran, Icone, Puce, Texte, TexteBiblique, Vide } from '../../components/ui';
 import { quand } from '../../components/activite';
-import { genererMeditation } from '../../data/meditations';
+import { genererMeditation, migrerChamps, resumeMeditation } from '../../data/meditations';
 import { VERSETS_DU_JOUR, versetDuJour } from '../../data/versets-du-jour';
 import { formaterRef, hacher, texteRef } from '../../lib/bible';
 import { jourCle, useApp } from '../../store/AppProvider';
@@ -48,7 +48,7 @@ export default function Mediter() {
         <Texte v="sousTitre">{med.titre}</Texte>
         <TexteBiblique numberOfLines={3}>« {texteRef(vdj.ref, version)} »</TexteBiblique>
         <Texte v="doux">{formaterRef(vdj.ref)}</Texte>
-        <Texte v="doux" numberOfLines={2}>{med.reflexion}</Texte>
+        <Texte v="doux" numberOfLines={2}>{med.i_verite}</Texte>
         <Text style={{ color: palette.primaire, fontWeight: '700' }}>Commencer la méditation →</Text>
       </Carte>
 
@@ -95,7 +95,7 @@ export default function Mediter() {
             <Texte v="doux" numberOfLines={2}>
               {m.ref ? `${formaterRef(m.ref)} · ` : ''}
               {m.type === 'perso' ? 'Personnelle' : m.type === 'jour' ? 'Du jour' : 'Guidée'}
-              {m.champs.application ? ` · ${m.champs.application}` : ''}
+              {resumeMeditation(migrerChamps(m.champs)) ? ` · ${resumeMeditation(migrerChamps(m.champs))}` : ''}
             </Texte>
           </Carte>
         ))
