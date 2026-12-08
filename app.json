@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lumière",
     "slug": "lumiere",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": [
@@ -54,7 +54,7 @@
         "google": {
           "webClientId": "",
           "iosClientId": "",
-          "androidClientId": ""
+          "androidClientId": "285363860210-2tt6ontla9nmfl3c62s49k9sv9usi6au.apps.googleusercontent.com"
         }
       }
     }
