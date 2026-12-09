@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Bouton, Carte, Ecran, Icone, Texte } from '../../components/ui';
-import { LIEN_APP } from '../../lib/actions';
+import { LIEN_CONFIDENTIALITE, LIEN_DEPOT } from '../../lib/actions';
 import { useApp } from '../../store/AppProvider';
 
 const QUESTIONS: [string, string][] = [
@@ -34,7 +34,8 @@ export default function Aide() {
       ))}
       <View style={{ gap: 8, marginTop: 8 }}>
         <Texte v="doux">Une question, une idée ou un problème ?</Texte>
-        <Bouton titre="Signaler un problème" icone="chatbubble-ellipses-outline" variante="contour" onPress={() => Linking.openURL(`${LIEN_APP}/issues`)} />
+        <Bouton titre="Signaler un problème" icone="chatbubble-ellipses-outline" variante="contour" onPress={() => Linking.openURL(`${LIEN_DEPOT}/issues`)} />
+        <Bouton titre="Politique de confidentialité" icone="shield-checkmark-outline" variante="contour" onPress={() => Linking.openURL(LIEN_CONFIDENTIALITE)} />
       </View>
     </Ecran>
   );
