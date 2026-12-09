@@ -1,5 +1,6 @@
 # Construit l'AAB de production signé avec la clé d'importation (upload key) pour le Play Store.
-# Lancement : à la main, onglet Actions > « AAB Play Store » > Run workflow.
+# Lancement : automatique quand app.json (version, versionCode) ou ce fichier change sur une branche claude/**,
+# ou à la main (onglet Actions > « AAB Play Store » > Run workflow, une fois ce fichier sur la branche par défaut).
 # Secrets nécessaires (Settings > Secrets and variables > Actions) :
 #   LUMIERE_UPLOAD_KEYSTORE_BASE64   : le fichier .jks de la clé d'importation, encodé en base64
 #   LUMIERE_UPLOAD_KEYSTORE_PASSWORD : son mot de passe (le même pour le magasin et la clé)
@@ -7,6 +8,9 @@
 name: AAB Play Store
 
 on:
+  push:
+    branches: ['claude/**']
+    paths: ['app.json', '.github/workflows/aab-play.yml']
   workflow_dispatch:
 
 permissions:

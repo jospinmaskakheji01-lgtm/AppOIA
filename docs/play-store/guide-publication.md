@@ -17,7 +17,7 @@ Le Play Store exige que chaque fichier envoyé soit signé avec la même « clé
 ## Étape 2 : construire l'AAB
 
 1. GitHub > onglet **Actions** > **AAB Play Store** > **Run workflow** (choisir la branche à publier).
-2. Après 15 à 25 minutes, ouvre l'exécution terminée et télécharge l'artefact `Lumiere-<version>-code<n>.aab` (c'est un .zip qui contient l'AAB).
+2. Il se lance aussi tout seul quand `app.json` change (nouvelle version). Après 15 à 25 minutes, ouvre l'exécution terminée et télécharge l'artefact `Lumiere-<version>-code<n>.aab` (c'est un .zip qui contient l'AAB).
 3. À chaque nouvel envoi au Play Store, le `versionCode` de `app.json` doit augmenter (1, 2, 3…). Demande-le simplement à Claude.
 
 ## Étape 3 : créer l'app dans la Play Console
