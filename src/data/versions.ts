@@ -43,6 +43,22 @@ export const VERSIONS: VersionBible[] = [
     disponible: true,
   },
   {
+    id: 'crampon',
+    abrev: 'CRA',
+    nom: 'Augustin Crampon',
+    annee: '1923',
+    description: 'La grande traduction catholique, révisée en 1923. Domaine public. Livres deutérocanoniques non inclus.',
+    disponible: true,
+  },
+  {
+    id: 'pgr',
+    abrev: 'PGR',
+    nom: 'Perret-Gentil et Rilliet',
+    annee: '1847-1858',
+    description: 'Ancien Testament de Perret-Gentil, Nouveau Testament de Rilliet. Traduction genevoise. Domaine public.',
+    disponible: true,
+  },
+  {
     id: 's21',
     abrev: 'S21',
     nom: 'Segond 21',

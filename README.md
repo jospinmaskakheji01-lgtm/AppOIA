@@ -30,8 +30,10 @@ Seules des traductions du **domaine public** sont embarquées, dans `assets/bibl
 - `lsg` : Louis Segond 1910 (version par défaut)
 - `darby` : J. N. Darby 1885
 - `martin` : David Martin 1744
+- `crampon` : Augustin Crampon 1923 (66 livres : sans les deutérocanoniques ni les ajouts grecs d'Esther et de Daniel)
+- `pgr` : Perret-Gentil (Ancien Testament, 1847) et Rilliet (Nouveau Testament, 1858)
 
-Darby et Martin proviennent du projet ouvert [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases). Pour regénérer ou ajouter une version du domaine public :
+Darby, Martin, Crampon et Perret-Gentil-Rilliet proviennent du projet ouvert [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases). Pour regénérer ou ajouter une version du domaine public :
 
 ```bash
 node scripts/construire-bible.mjs <id> <fichier-source.json>
