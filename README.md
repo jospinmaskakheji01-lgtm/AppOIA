@@ -32,6 +32,8 @@ Seules des traductions du **domaine public** sont embarquées, dans `assets/bibl
 - `martin` : David Martin 1744
 - `crampon` : Augustin Crampon 1923 (66 livres : sans les deutérocanoniques ni les ajouts grecs d'Esther et de Daniel)
 - `pgr` : Perret-Gentil (Ancien Testament, 1847) et Rilliet (Nouveau Testament, 1858)
+- `ost` : Ostervald 1867, transcription relue de [Wikisource](https://fr.wikisource.org/wiki/Bible_Ostervald_1867) (texte du domaine public, transcription CC BY-SA 4.0), via `scripts/wikisource-ostervald.py`
+- `dbr` : Darby révisée, © [Bibles et Publications Chrétiennes](https://editeurbpc.com/telechargements), **CC BY-NC-ND 4.0** : reproduite sans modification (notes retirées), dans une app gratuite sans publicité, via `scripts/osis-vers-json.py`. Ne pas la garder si l'app devient payante ou affiche de la publicité.
 
 Darby, Martin, Crampon et Perret-Gentil-Rilliet proviennent du projet ouvert [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases). Pour regénérer ou ajouter une version du domaine public :
 

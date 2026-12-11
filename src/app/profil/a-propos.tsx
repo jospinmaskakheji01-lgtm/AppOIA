@@ -22,7 +22,7 @@ export default function APropos() {
             • {v.nom} ({v.annee}) : {v.description}
           </Texte>
         ))}
-        <Texte v="petit">Textes du domaine public, issus du projet ouvert scrollmapper/bible_databases et de l’édition Segond 1910.</Texte>
+        <Texte v="petit">Sources : Segond 1910 ; projet ouvert scrollmapper/bible_databases (Darby, Martin, Crampon, Perret-Gentil-Rilliet) ; Wikisource pour l’Ostervald 1867 (transcription sous licence CC BY-SA 4.0) ; Darby révisée © Bibles et Publications Chrétiennes, editeurbpc.com, sous licence CC BY-NC-ND 4.0, reproduite sans modification ni usage commercial.</Texte>
       </Carte>
       <Carte>
         <Texte v="section">Méditations</Texte>
