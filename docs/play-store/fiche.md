@@ -20,7 +20,7 @@ Lisez la Bible, écoutez-la et méditez chaque jour avec la méthode O.I.A.
 Lumière vous accompagne chaque jour dans la lecture de la Parole de Dieu et dans la méditation, simplement, sans publicité et même sans connexion Internet.
 
 📖 LIRE LA BIBLE
-• Louis Segond 1910, Darby et Martin, intégrées à l'application : tout fonctionne hors ligne.
+• Louis Segond 1910, Darby, Martin, Crampon, Perret-Gentil-Rilliet, Ostervald 1867 et Darby révisée, intégrées à l'application : tout fonctionne hors ligne.
 • Changez de version en un geste et comparez un verset dans toutes les versions.
 • Recherchez par mot ou par référence (ex. Jean 3:16).
 • Réglez la taille du texte, la police, l'interligne et le thème clair ou sombre.
