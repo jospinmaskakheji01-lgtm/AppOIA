@@ -32,4 +32,8 @@ export async function partager(texte: string): Promise<void> {
   }
 }
 
-export const LIEN_APP = 'https://github.com/jospinmaskakheji01-lgtm/AppOIA';
+export const LIEN_DEPOT = 'https://github.com/jospinmaskakheji01-lgtm/AppOIA';
+/** Fiche Play Store, partagée depuis le profil. */
+export const LIEN_APP = 'https://play.google.com/store/apps/details?id=com.lumiere.meditationbiblique';
+export const LIEN_CONFIDENTIALITE = 'https://jospinmaskakheji01-lgtm.github.io/AppOIA/confidentialite.html';
+export const LIEN_CONDITIONS = 'https://jospinmaskakheji01-lgtm.github.io/AppOIA/conditions.html';
