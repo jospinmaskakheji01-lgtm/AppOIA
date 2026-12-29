@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FeuilleVoix } from '../../components/choix-voix';
 import { FeuilleAffichage, FeuilleVersions } from '../../components/reglages-lecture';
 import { Bouton, BoutonIcone, Icone, Texte, TexteBiblique } from '../../components/ui';
 import { LIVRES, livreParId } from '../../data/livres';
@@ -25,11 +26,12 @@ export default function Bible() {
   const [selection, setSelection] = useState<number[]>([]);
   const [affichage, setAffichage] = useState(false);
   const [versions, setVersions] = useState(false);
+  const [voixOuverte, setVoixOuverte] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [eclair, setEclair] = useState<number | null>(null);
   const liste = useRef<FlatList<string>>(null);
 
-  const audio = useLecteurAudio(versets, d.reglages.vitesseAudio, () => allerA(1));
+  const audio = useLecteurAudio(versets, d.reglages.vitesseAudio, d.reglages.voixAudio, () => allerA(1));
 
   // Défilement vers un verset demandé (depuis l'accueil, la recherche…).
   useEffect(() => {
@@ -198,6 +200,7 @@ export default function Bible() {
           <BoutonIcone label={audio.etat === 'lecture' ? 'Pause' : 'Lecture'} nom={audio.etat === 'lecture' ? 'pause-circle' : 'play-circle'} taille={36} couleur={palette.primaire} onPress={audio.etat === 'lecture' ? audio.pause : audio.reprendre} />
           <BoutonIcone label="Suivant" nom="play-skip-forward" onPress={audio.suivant} />
           <Pressable
+            accessibilityLabel="Changer la vitesse"
             onPress={() => {
               const vitesses = [0.75, 1, 1.25, 1.5];
               const i = vitesses.indexOf(d.reglages.vitesseAudio);
@@ -207,6 +210,7 @@ export default function Bible() {
           >
             <Text style={{ color: palette.primaire, fontWeight: '700' }}>{d.reglages.vitesseAudio}×</Text>
           </Pressable>
+          <BoutonIcone label="Changer de voix" nom="person-circle-outline" couleur={palette.primaire} onPress={() => setVoixOuverte(true)} />
           <BoutonIcone label="Arrêter" nom="close" onPress={audio.arreter} />
         </View>
       )}
@@ -280,6 +284,7 @@ export default function Bible() {
 
       <FeuilleAffichage visible={affichage} onClose={() => setAffichage(false)} />
       <FeuilleVersions visible={versions} onClose={() => setVersions(false)} />
+      <FeuilleVoix visible={voixOuverte} onClose={() => setVoixOuverte(false)} pendantLecture={audio.etat !== 'arret'} />
     </View>
   );
 }

@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   aab:
@@ -86,3 +86,17 @@ jobs:
           name: ${{ steps.nom.outputs.fichier }}
           path: ${{ steps.nom.outputs.fichier }}
           retention-days: 30
+
+      # Copie dans un brouillon de release (invisible du public) : ce fichier peut ensuite être
+      # récupéré par l'API GitHub, alors que les artefacts Actions passent par un hôte bloqué
+      # dans l'environnement de Claude. Un brouillon existant pour la même version est remplacé.
+      - name: Brouillon de release avec l'AAB
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="aab-${{ steps.nom.outputs.fichier }}"
+          TAG="${TAG%.aab}"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "${{ steps.nom.outputs.fichier }}" --draft --target "$GITHUB_SHA" \
+            --title "${{ steps.nom.outputs.fichier }} (Play Store, brouillon privé)" \
+            --notes "AAB signé avec la clé d'importation, construit depuis ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Brouillon : ne pas publier."

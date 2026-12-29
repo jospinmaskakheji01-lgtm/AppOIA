@@ -73,7 +73,7 @@ export default function EditerMeditation() {
                     setLecture(false);
                   } else {
                     setLecture(true);
-                    lireTexte(enTexte(), d.reglages.vitesseAudio, () => setLecture(false));
+                    lireTexte(enTexte(), d.reglages.vitesseAudio, () => setLecture(false), d.reglages.voixAudio);
                   }
                 }}
               />
