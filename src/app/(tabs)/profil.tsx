@@ -1,9 +1,7 @@
-import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import * as Updates from 'expo-updates';
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
 import { quand, Stat } from '../../components/activite';
 import { Bouton, Carte, Ecran, Groupe, Ligne, Texte } from '../../components/ui';
@@ -11,6 +9,7 @@ import { LANGUES } from '../../i18n';
 import { useSynchro } from '../../components/synchro';
 import { LIEN_APP, partager } from '../../lib/actions';
 import { oublierJetons } from '../../lib/google';
+import { installerMiseAJour, messageMaj, verifierMiseAJour, versionInstallee } from '../../lib/mise-a-jour';
 import { statistiques, useApp } from '../../store/AppProvider';
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -21,24 +20,29 @@ export default function Profil() {
   const u = d.utilisateur;
   const stats = statistiques(d);
   const [maj, setMaj] = useState<string | null>(null);
-  const version = Constants.expoConfig?.version ?? '2.0.0';
+  const version = versionInstallee();
+  const [recherche, setRecherche] = useState(false);
 
   const verifierMaj = async () => {
-    setMaj('Recherche en cours…');
-    try {
-      if (!Updates.isEnabled) {
-        setMaj(`Tu utilises la version ${version}. Les mises à jour automatiques seront actives dans l’application installée depuis le store.`);
-        return;
-      }
-      const r = await Updates.checkForUpdateAsync();
-      if (r.isAvailable) {
-        setMaj('Une mise à jour est disponible. Téléchargement…');
-        await Updates.fetchUpdateAsync();
-        await Updates.reloadAsync();
-      } else setMaj(`Ton application est à jour (version ${version}).`);
-    } catch {
-      setMaj('Impossible de vérifier pour le moment. Vérifie ta connexion internet.');
-    }
+    if (recherche) return;
+    setRecherche(true);
+    setMaj('Recherche en cours sur le Play Store…');
+    const r = await verifierMiseAJour();
+    setRecherche(false);
+    const { titre, texte } = messageMaj(r);
+    setMaj(texte);
+    if (r.etat === 'disponible' || r.etat === 'telechargee') {
+      Alert.alert(titre, texte, [
+        { text: 'Plus tard', style: 'cancel' },
+        {
+          text: r.etat === 'telechargee' ? 'Redémarrer' : 'Mettre à jour',
+          onPress: () =>
+            installerMiseAJour(r.etat === 'telechargee').catch(() =>
+              Alert.alert('Mise à jour', 'Le Play Store n’a pas pu lancer la mise à jour. Ouvre Lumière dans le Play Store et touche « Mettre à jour ».'),
+            ),
+        },
+      ]);
+    } else Alert.alert(titre, texte);
   };
 
   const initiales = (u?.nom ?? '?')
