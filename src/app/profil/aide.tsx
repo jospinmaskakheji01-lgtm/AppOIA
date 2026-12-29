@@ -9,7 +9,7 @@ import { useApp } from '../../store/AppProvider';
 const QUESTIONS: [string, string][] = [
   ['Comment surligner un verset ?', 'Dans l’onglet Bible, touche un ou plusieurs versets. Une barre apparaît en bas : choisis une couleur. Touche le rond barré pour retirer le surlignage.'],
   ['Comment prendre une note ?', 'Touche un verset, puis « Note ». Tes notes se retrouvent dans Profil › Mes enregistrements.'],
-  ['Comment écouter la Bible ?', 'Touche le casque en haut de l’onglet Bible. La lecture utilise la voix de ton téléphone. Tu peux mettre en pause, passer au verset suivant et changer la vitesse. Si aucune voix française n’est installée, ajoute-la dans les réglages de synthèse vocale du téléphone.'],
+  ['Comment écouter la Bible ?', 'Touche le casque en haut de l’onglet Bible. La lecture utilise la voix de ton téléphone. Tu peux mettre en pause, passer au verset suivant, changer la vitesse (bouton 1×) et changer de voix (bouton personnage), même pendant la lecture. Si aucune voix française n’est installée, ajoute-la dans les réglages de synthèse vocale du téléphone (Paramètres › Voix et vitesse de lecture).'],
   ['Comment changer de version ?', 'Touche l’abréviation (LSG) en haut de l’onglet Bible. La Louis Segond 1910, la Darby, la Martin, la Crampon, la Perret-Gentil-Rilliet, l’Ostervald 1867 et la Darby révisée sont incluses. Les versions modernes protégées seront ajoutées avec l’accord de leurs éditeurs.'],
   ['Comment comparer un verset ?', 'Touche un verset puis « Comparer » : le verset s’affiche dans toutes les versions disponibles.'],
   ['Comment rechercher un mot ?', 'Touche la loupe. Tu peux taper un mot (les accents ne comptent pas) ou une référence comme « Jean 3:16 ».'],

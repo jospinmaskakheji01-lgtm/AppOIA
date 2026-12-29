@@ -17,6 +17,8 @@ export interface Reglages {
   interligne: number;
   numeros: boolean;
   vitesseAudio: number;
+  /** Voix de lecture choisie (identifiant de la voix du téléphone), null = automatique. */
+  voixAudio: string | null;
   rappel: { actif: boolean; heure: number; minute: number };
 }
 
@@ -98,6 +100,7 @@ const INITIAL: Donnees = {
     interligne: 1.6,
     numeros: true,
     vitesseAudio: 1,
+    voixAudio: null,
     rappel: { actif: false, heure: 7, minute: 0 },
   },
   position: { livre: 43, chapitre: 1 },

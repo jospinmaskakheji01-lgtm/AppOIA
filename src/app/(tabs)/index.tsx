@@ -69,7 +69,7 @@ export default function Accueil() {
                 setLecture(false);
               } else {
                 setLecture(true);
-                lireTexte(`${formaterRef(vdj.ref)}. ${texte}`, d.reglages.vitesseAudio, () => setLecture(false));
+                lireTexte(`${formaterRef(vdj.ref)}. ${texte}`, d.reglages.vitesseAudio, () => setLecture(false), d.reglages.voixAudio);
               }
             }}
           />

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
 
+import { FeuilleVoix } from '../../components/choix-voix';
 import { FeuilleAffichage, FeuilleVersions } from '../../components/reglages-lecture';
 import { Bouton, Ecran, Groupe, Interrupteur, Ligne, Puce, Texte } from '../../components/ui';
 import { versionParId } from '../../data/versions';
@@ -15,6 +16,7 @@ export default function Parametres() {
   const r = d.reglages;
   const [affichage, setAffichage] = useState(false);
   const [versions, setVersions] = useState(false);
+  const [voixOuverte, setVoixOuverte] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   const themes: ChoixTheme[] = ['systeme', 'clair', 'sombre', 'sepia'];
 
@@ -79,15 +81,10 @@ export default function Parametres() {
         <Ligne icone="library-outline" titre="Version par défaut" sousTitre={`${versionParId(r.version).nom} (${versionParId(r.version).abrev})`} onPress={() => setVersions(true)} />
         <Ligne icone="text-outline" titre="Taille et police" sousTitre={`${r.taille} pt · ${policeParId(r.police).nom}`} onPress={() => setAffichage(true)} />
         <Ligne
-          icone="speedometer-outline"
-          titre="Vitesse audio"
-          droite={
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              {[0.75, 1, 1.25].map((v) => (
-                <Puce key={v} titre={`${v}×`} actif={r.vitesseAudio === v} onPress={() => majReglages({ vitesseAudio: v })} />
-              ))}
-            </View>
-          }
+          icone="mic-outline"
+          titre="Voix et vitesse de lecture"
+          sousTitre={`Vitesse ${r.vitesseAudio}× · choisir une voix française`}
+          onPress={() => setVoixOuverte(true)}
         />
       </Groupe>
 
@@ -111,6 +108,7 @@ export default function Parametres() {
 
       <FeuilleAffichage visible={affichage} onClose={() => setAffichage(false)} />
       <FeuilleVersions visible={versions} onClose={() => setVersions(false)} />
+      <FeuilleVoix visible={voixOuverte} onClose={() => setVoixOuverte(false)} />
     </Ecran>
   );
 }
