@@ -2,7 +2,7 @@
   "expo": {
     "name": "Lumière",
     "slug": "lumiere",
-    "version": "2.0.7",
+    "version": "2.0.8",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": [
@@ -22,7 +22,7 @@
     },
     "android": {
       "package": "com.lumiere.meditationbiblique",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#2F4A7A",
         "foregroundImage": "./assets/android-icon-foreground.png",
