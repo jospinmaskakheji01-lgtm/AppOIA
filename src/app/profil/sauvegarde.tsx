@@ -20,7 +20,7 @@ const CONTENU: [React.ComponentProps<typeof Icone>['nom'], string][] = [
   ['time-outline', 'Historique d’activité, temps de lecture, séries de jours'],
   ['book-outline', 'Chapitres lus et progression dans la Bible'],
   ['bookmark-outline', 'Position de lecture'],
-  ['settings-outline', 'Paramètres : version, taille, police, thème, langue, audio, rappel'],
+  ['settings-outline', 'Paramètres : version, taille, police, thème, langue, audio, programme et rappels'],
 ];
 
 function BoutonReconnexion({ onFait }: { onFait: () => void }) {

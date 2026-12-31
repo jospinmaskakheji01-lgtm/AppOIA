@@ -80,6 +80,7 @@ export default function Profil() {
 
       <Groupe titre="Mon espace">
         <Ligne icone="pulse-outline" titre={t('profil.activite')} sousTitre={`${stats.minutes} min de lecture · ${pluriel(stats.meditations, 'méditation')}`} onPress={() => router.push('/profil/activite')} />
+        <Ligne icone="alarm-outline" titre="Programme et rappels" sousTitre="Planifier méditation et lecture" onPress={() => router.push('/planning')} />
         <Ligne
           icone="cloud-upload-outline"
           titre="Sauvegarde Google Drive"

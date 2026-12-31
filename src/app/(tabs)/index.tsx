@@ -3,14 +3,16 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import { GraphiqueSemaine, LigneActivite, Stat } from '../../components/activite';
-import { Bouton, BoutonIcone, Carte, Ecran, Texte, TexteBiblique, Vide } from '../../components/ui';
+import { faitsDuJour } from '../../components/planning';
+import { Bouton, BoutonIcone, Carte, Ecran, Icone, Texte, TexteBiblique, Vide } from '../../components/ui';
 import { livreParId } from '../../data/livres';
 import { versetDuJour } from '../../data/versets-du-jour';
 import { versionParId } from '../../data/versions';
 import { citation, copier, partager } from '../../lib/actions';
 import { arreterLecture, lireTexte } from '../../lib/audio';
 import { cleRef, formaterRef, texteRef } from '../../lib/bible';
-import { statistiques, useApp } from '../../store/AppProvider';
+import { auMoinsUnRappel, heureTexte, Jour, TypeRappel } from '../../lib/planning';
+import { jourCle, statistiques, useApp } from '../../store/AppProvider';
 
 export default function Accueil() {
   const { d, palette, t, basculerFavori, setPosition } = useApp();
@@ -26,6 +28,11 @@ export default function Accueil() {
   const prenom = d.utilisateur?.nom.split(' ')[0];
   const date = new Date().toLocaleDateString(d.reglages.langue === 'en' ? 'en-US' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const pos = d.position;
+  const planning = d.reglages.planning;
+  const faits = faitsDuJour(d);
+  const chapitresAujourdhui = d.jours[jourCle()]?.chapitres ?? 0;
+  const aujourdhui = new Date().getDay() as Jour;
+  const prevus = (['meditation', 'lecture'] as TypeRappel[]).filter((ty) => planning[ty].actif && planning[ty].jours.includes(aujourdhui));
 
   const ouvrir = (livre: number, chapitre: number, verset?: number) => {
     setPosition(livre, chapitre);
@@ -97,6 +104,58 @@ export default function Accueil() {
           />
         </View>
       </Carte>
+
+      {auMoinsUnRappel(planning) ? (
+        <Carte>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Texte v="section">Mon programme du jour</Texte>
+            <Bouton titre="Modifier" variante="texte" onPress={() => router.push('/planning')} />
+          </View>
+          {prevus.length === 0 ? (
+            <Texte v="doux">Rien de prévu aujourd’hui. Tu peux quand même lire et méditer quand tu veux.</Texte>
+          ) : (
+            prevus.map((ty) => {
+              const fait = faits[ty];
+              const med = ty === 'meditation';
+              return (
+                <Carte
+                  key={ty}
+                  style={{ padding: 12, backgroundColor: palette.surface2 }}
+                  onPress={() => (med ? router.navigate('/mediter') : ouvrir(pos.livre, pos.chapitre))}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Icone nom={fait ? 'checkmark-circle' : med ? 'leaf-outline' : 'book-outline'} couleur={fait ? palette.primaire : palette.texteDoux} taille={26} />
+                    <View style={{ flex: 1 }}>
+                      <Texte style={{ fontWeight: '700' }}>
+                        {med ? 'Méditation' : 'Lecture'} · {heureTexte(planning[ty])}
+                      </Texte>
+                      <Texte v="doux">
+                        {med
+                          ? fait
+                            ? 'Faite aujourd’hui'
+                            : 'À faire'
+                          : `${Math.min(chapitresAujourdhui, planning.lecture.chapitres)} / ${planning.lecture.chapitres} chapitre${planning.lecture.chapitres > 1 ? 's' : ''}${fait ? ' · objectif atteint' : ''}`}
+                      </Texte>
+                    </View>
+                    {!fait && <Icone nom="chevron-forward" taille={18} couleur={palette.texteDoux} />}
+                  </View>
+                </Carte>
+              );
+            })
+          )}
+        </Carte>
+      ) : (
+        <Carte onPress={() => router.push('/planning')}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Icone nom="alarm-outline" couleur={palette.primaire} taille={28} />
+            <View style={{ flex: 1 }}>
+              <Texte v="sousTitre">Planifie tes moments avec Dieu</Texte>
+              <Texte v="doux">Choisis l’heure de ta méditation et de ta lecture, et reçois un rappel.</Texte>
+            </View>
+            <Icone nom="chevron-forward" taille={18} couleur={palette.texteDoux} />
+          </View>
+        </Carte>
+      )}
 
       <Carte onPress={() => ouvrir(pos.livre, pos.chapitre)}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

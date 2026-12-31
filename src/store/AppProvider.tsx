@@ -6,6 +6,7 @@ import { ChampsMeditation } from '../data/meditations';
 import { VERSION_PAR_DEFAUT } from '../data/versions';
 import { Cle, Langue, traduire } from '../i18n';
 import { cleRef, Ref } from '../lib/bible';
+import { normaliserPlanning, Planning, PLANNING_INITIAL } from '../lib/planning';
 import { ChoixTheme, Palette, PALETTES } from '../theme/theme';
 
 export interface Reglages {
@@ -19,7 +20,8 @@ export interface Reglages {
   vitesseAudio: number;
   /** Voix de lecture choisie (identifiant de la voix du téléphone), null = automatique. */
   voixAudio: string | null;
-  rappel: { actif: boolean; heure: number; minute: number };
+  /** Programme quotidien : heures et jours de méditation et de lecture, avec rappels. */
+  planning: Planning;
 }
 
 export interface Note {
@@ -101,7 +103,7 @@ const INITIAL: Donnees = {
     numeros: true,
     vitesseAudio: 1,
     voixAudio: null,
-    rappel: { actif: false, heure: 7, minute: 0 },
+    planning: PLANNING_INITIAL,
   },
   position: { livre: 43, chapitre: 1 },
   surlignages: {},
@@ -164,7 +166,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       .then((brut) => {
         if (brut) {
           const lu = JSON.parse(brut) as Partial<Donnees>;
-          setD({ ...INITIAL, ...lu, reglages: { ...INITIAL.reglages, ...lu.reglages }, sauvegarde: { ...INITIAL.sauvegarde, ...lu.sauvegarde } });
+          const reglages = { ...INITIAL.reglages, ...lu.reglages } as Reglages & { rappel?: { actif: boolean; heure: number; minute: number } };
+          reglages.planning = normaliserPlanning(lu.reglages?.planning, reglages.rappel);
+          delete reglages.rappel;
+          setD({ ...INITIAL, ...lu, reglages, sauvegarde: { ...INITIAL.sauvegarde, ...lu.sauvegarde } });
         }
       })
       .catch(() => {})
