@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { OuvertureRappel, RappelsPlanifies } from '../components/planning';
 import { SynchroDrive } from '../components/synchro';
 import { AppProvider, useApp } from '../store/AppProvider';
 
@@ -29,6 +30,8 @@ function Navigation() {
       }}
     >
       <StatusBar style={palette.sombre ? 'light' : 'dark'} />
+      <RappelsPlanifies />
+      <OuvertureRappel />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: palette.fond },
@@ -45,6 +48,7 @@ function Navigation() {
         <Stack.Screen name="comparer" options={{ title: 'Comparer les versions' }} />
         <Stack.Screen name="note" options={{ title: 'Note', presentation: 'modal' }} />
         <Stack.Screen name="meditation/editer" options={{ title: 'Méditation' }} />
+        <Stack.Screen name="planning" options={{ title: 'Mon programme quotidien' }} />
         <Stack.Screen name="profil/connexion" options={{ title: 'Connexion', presentation: 'modal' }} />
         <Stack.Screen name="profil/activite" options={{ title: 'Mon activité' }} />
         <Stack.Screen name="profil/enregistrements" options={{ title: 'Mes enregistrements' }} />

@@ -7,6 +7,7 @@ import { quand } from '../../components/activite';
 import { migrerChamps, resumeMeditation } from '../../data/meditations';
 import { versetDuJour } from '../../data/versets-du-jour';
 import { formaterRef, texteRef } from '../../lib/bible';
+import { heureTexte } from '../../lib/planning';
 import { jourCle, useApp } from '../../store/AppProvider';
 
 const THEMES_RAPIDES = ['paix', 'force', 'pardon', 'amour', 'espérance', 'prière', 'joie', 'sagesse', 'confiance'];
@@ -42,6 +43,16 @@ export default function Mediter() {
         <Texte v="doux">{formaterRef(vdj.ref)}</Texte>
         <Text style={{ color: palette.primaire, fontWeight: '700' }}>Commencer la méditation →</Text>
       </Carte>
+
+      <Pressable
+        onPress={() => router.push('/planning')}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 }}
+      >
+        <Icone nom="alarm-outline" taille={18} couleur={palette.primaire} />
+        <Text style={{ color: palette.primaire, fontWeight: '600', flex: 1 }}>
+          {d.reglages.planning.meditation.actif ? `Méditation prévue à ${heureTexte(d.reglages.planning.meditation)} · modifier` : 'Planifier mes méditations et recevoir un rappel'}
+        </Text>
+      </Pressable>
 
       <Pressable
         onPress={() => router.push({ pathname: '/recherche', params: { but: 'mediter' } })}

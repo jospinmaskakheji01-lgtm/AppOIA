@@ -4,10 +4,10 @@ import { Alert, Platform, Pressable, Text, View } from 'react-native';
 
 import { FeuilleVoix } from '../../components/choix-voix';
 import { FeuilleAffichage, FeuilleVersions } from '../../components/reglages-lecture';
-import { Bouton, Ecran, Groupe, Interrupteur, Ligne, Puce, Texte } from '../../components/ui';
+import { Bouton, Ecran, Groupe, Ligne, Puce, Texte } from '../../components/ui';
 import { versionParId } from '../../data/versions';
 import { LANGUES } from '../../i18n';
-import { annulerRappel, programmerRappel } from '../../lib/rappels';
+import { auMoinsUnRappel, heureTexte } from '../../lib/planning';
 import { useApp } from '../../store/AppProvider';
 import { ChoixTheme, policeParId } from '../../theme/theme';
 
@@ -17,21 +17,7 @@ export default function Parametres() {
   const [affichage, setAffichage] = useState(false);
   const [versions, setVersions] = useState(false);
   const [voixOuverte, setVoixOuverte] = useState(false);
-  const [info, setInfo] = useState<string | null>(null);
   const themes: ChoixTheme[] = ['systeme', 'clair', 'sombre', 'sepia'];
-
-  const changerRappel = async (actif: boolean, heure = r.rappel.heure) => {
-    if (actif) {
-      const ok = await programmerRappel(heure, 0);
-      if (!ok) {
-        setInfo(Platform.OS === 'web' ? 'Les rappels sont disponibles sur téléphone.' : 'Autorise les notifications dans les réglages du téléphone.');
-        majReglages({ rappel: { ...r.rappel, actif: false } });
-        return;
-      }
-      setInfo(null);
-    } else await annulerRappel();
-    majReglages({ rappel: { actif, heure, minute: 0 } });
-  };
 
   const confirmerEffacement = () => {
     if (Platform.OS === 'web') {
@@ -88,17 +74,18 @@ export default function Parametres() {
         />
       </Groupe>
 
-      <Groupe titre="Rappel quotidien">
-        <Ligne icone="notifications-outline" titre="Me rappeler de lire et méditer" droite={<Interrupteur valeur={r.rappel.actif} onChange={(v) => changerRappel(v)} />} />
-        {r.rappel.actif && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
-            {[6, 7, 8, 12, 18, 21].map((h) => (
-              <Puce key={h} titre={`${h}h00`} actif={r.rappel.heure === h} onPress={() => changerRappel(true, h)} />
-            ))}
-          </View>
-        )}
+      <Groupe titre="Rappels">
+        <Ligne
+          icone="notifications-outline"
+          titre="Programme et rappels"
+          sousTitre={
+            auMoinsUnRappel(r.planning)
+              ? [r.planning.meditation.actif && `Méditation ${heureTexte(r.planning.meditation)}`, r.planning.lecture.actif && `Lecture ${heureTexte(r.planning.lecture)}`].filter(Boolean).join(' · ')
+              : 'Aucun rappel'
+          }
+          onPress={() => router.push('/planning')}
+        />
       </Groupe>
-      {info && <Texte v="petit" style={{ color: palette.danger }}>{info}</Texte>}
 
       <Groupe titre="Données">
         <Ligne icone="phone-portrait-outline" titre="Stockage" sousTitre="Tes données sont enregistrées sur cet appareil, sans connexion internet." />

@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "bible:build": "node scripts/construire-bible.mjs",
-    "test": "tsx tests/fusion.test.ts"
+    "test": "tsx tests/fusion.test.ts && tsx tests/planning.test.ts"
   },
   "dependencies": {
     "@expo-google-fonts/lora": "^0.4.2",
